@@ -291,15 +291,6 @@ Item {
                       }
                     }
                   }
-
-                  MouseArea {
-                    id: taskMouseArea
-                    anchors.fill: parent
-                    hoverEnabled: true
-                    // prevent stealing so it doesn't block the buttons
-                    propagateComposedEvents: true
-                    z: -1 
-                  }
                 }
               }
             }
@@ -318,6 +309,18 @@ Item {
                 color: Color.mOnSurfaceVariant
                 font.pointSize: Style.fontSizeM
                 font.weight: Font.Normal
+              }
+            }
+
+            // Create Task Button
+            NButton {
+              Layout.fillWidth: true
+              Layout.bottomMargin: Style.marginM
+              icon: "plus"
+              text: pluginApi?.tr("panel.create_task") || "Create Task"
+              onClicked: {
+                 createTaskPopup.parentTaskId = "";
+                 createTaskPopup.open();
               }
             }
           }
@@ -630,6 +633,28 @@ Item {
         text: pluginApi?.tr("settings.login_button") || "Login with Google"
         Layout.alignment: Qt.AlignHCenter
         onClicked: {
+          if (pluginApi && pluginApi.mainInstance) {
+             pluginApi.mainInstance.triggerLogin();
+          }
+        }
+      }
+    }
+  }
+}nter
+      }
+
+      NButton {
+        text: pluginApi?.tr("settings.login_button") || "Login with Google"
+        Layout.alignment: Qt.AlignHCenter
+        onClicked: {
+          if (pluginApi && pluginApi.mainInstance) {
+             pluginApi.mainInstance.triggerLogin();
+          }
+        }
+      }
+    }
+  }
+}
           if (pluginApi && pluginApi.mainInstance) {
              pluginApi.mainInstance.triggerLogin();
           }
