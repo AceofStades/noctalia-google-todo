@@ -637,36 +637,4 @@ Item {
       }
     }
   }
-
-  function addTask() {
-    if (newTaskInput.text.trim() !== "" && pluginApi && pluginApi.mainInstance) {
-      pluginApi.mainInstance.addTask(newTaskInput.text.trim(), newTaskDueInput.text.trim() ? (newTaskDueInput.text.trim() + "T00:00:00.000Z") : "", "");
-      newTaskInput.text = "";
-      newTaskDueInput.text = "";
-    }
-  }
-}ogle Tasks"
-        color: Color.mOnSurfaceVariant
-        Layout.alignment: Qt.AlignHCenter
-      }
-
-      NButton {
-        text: pluginApi?.tr("settings.login_button") || "Login with Google"
-        Layout.alignment: Qt.AlignHCenter
-        onClicked: {
-          if (pluginApi && pluginApi.mainInstance) {
-             pluginApi.mainInstance.triggerLogin();
-          }
-        }
-      }
-    }
-  }
-
-  function addTask() {
-    if (newTaskInput.text.trim() !== "" && pluginApi && pluginApi.mainInstance) {
-      pluginApi.mainInstance.addTask(newTaskInput.text.trim(), newTaskDueInput.text.trim() ? (newTaskDueInput.text.trim() + "T00:00:00.000Z") : "", "");
-      newTaskInput.text = "";
-      newTaskDueInput.text = "";
-    }
-  }
 }
