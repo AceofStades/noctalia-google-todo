@@ -251,13 +251,21 @@ Item {
     }
   }
 
+  Process {
+    id: openBrowserProcess
+    property string url: ""
+    command: ["xdg-open", url]
+    running: false
+  }
+
   function triggerLogin() {
     var clientId = "393145303655-qg81bpk1rl814rqc2cl584kp12eogc3f.apps.googleusercontent.com";
     var redirectUri = "http://127.0.0.1:8080";
     var url = "https://accounts.google.com/o/oauth2/v2/auth?client_id=" + clientId + "&redirect_uri=" + redirectUri + "&response_type=code&scope=https://www.googleapis.com/auth/tasks";
     
-    // 1. Open the URL natively in QML to bypass all stdout buffering issues
-    Quickshell.execDetached(["xdg-open", url]);
+    // 1. Open the URL natively using a Process component to bypass any Wayland or scope issues
+    openBrowserProcess.url = url;
+    openBrowserProcess.running = true;
 
     // 2. Start the Rust binary to spin up the local server and catch the token
     loginProcess.running = true;
