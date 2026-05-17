@@ -130,17 +130,6 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            // Add Task Button
-            NButton {
-              Layout.fillWidth: true
-              Layout.bottomMargin: Style.marginM
-              icon: "plus"
-              text: pluginApi?.tr("panel.create_task") || "Create Task"
-              onClicked: {
-                 createTaskPopup.open();
-              }
-            }
-
             // Task List
             ListView {
               id: taskListView
@@ -154,8 +143,8 @@ Item {
 
               delegate: Item {
                 id: delegateItem
-                width: ListView.view.width - (modelData.parent ? (Style.marginL * 2) : 0)
-                anchors.right: parent.right
+                width: taskListView.width - x
+                x: modelData.parent ? (Style.marginL * 2) : 0
                 height: taskLayout.implicitHeight + (Style.marginS * 2)
 
                 Rectangle {
@@ -202,8 +191,12 @@ Item {
                           anchors.fill: parent
                           cursorShape: Qt.PointingHandCursor
                           onClicked: {
-                            if (modelData.status !== "completed" && pluginApi && pluginApi.mainInstance) {
-                              pluginApi.mainInstance.completeTask(modelData.id);
+                            if (pluginApi && pluginApi.mainInstance) {
+                              if (modelData.status === "completed") {
+                                pluginApi.mainInstance.uncompleteTask(modelData.id);
+                              } else {
+                                pluginApi.mainInstance.completeTask(modelData.id);
+                              }
                             }
                           }
                         }
@@ -488,10 +481,24 @@ Item {
           placeholderText: "Task Title"
         }
         
-        NTextInput {
-          id: taskNotesInput
+        Rectangle {
           Layout.fillWidth: true
-          placeholderText: "Description (optional)"
+          Layout.fillHeight: true
+          color: Color.mSurfaceVariant
+          radius: Style.radiusS
+
+          ScrollView {
+            anchors.fill: parent
+            anchors.margins: Style.marginS
+            
+            TextArea {
+              id: taskNotesInput
+              placeholderText: "Description (optional)"
+              wrapMode: TextEdit.Wrap
+              color: Color.mOnSurface
+              background: null
+            }
+          }
         }
 
         NTextInput {
@@ -615,6 +622,30 @@ Item {
 
       NText {
         text: pluginApi?.tr("settings.not_logged_in") || "Not logged in to Google Tasks"
+        color: Color.mOnSurfaceVariant
+        Layout.alignment: Qt.AlignHCenter
+      }
+
+      NButton {
+        text: pluginApi?.tr("settings.login_button") || "Login with Google"
+        Layout.alignment: Qt.AlignHCenter
+        onClicked: {
+          if (pluginApi && pluginApi.mainInstance) {
+             pluginApi.mainInstance.triggerLogin();
+          }
+        }
+      }
+    }
+  }
+
+  function addTask() {
+    if (newTaskInput.text.trim() !== "" && pluginApi && pluginApi.mainInstance) {
+      pluginApi.mainInstance.addTask(newTaskInput.text.trim(), newTaskDueInput.text.trim() ? (newTaskDueInput.text.trim() + "T00:00:00.000Z") : "", "");
+      newTaskInput.text = "";
+      newTaskDueInput.text = "";
+    }
+  }
+}ogle Tasks"
         color: Color.mOnSurfaceVariant
         Layout.alignment: Qt.AlignHCenter
       }

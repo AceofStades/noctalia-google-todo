@@ -238,6 +238,23 @@ Item {
     }
   }
 
+  // Uncomplete a task
+  Process {
+    id: uncompleteTaskProcess
+    stdout: StdioCollector {}
+    stderr: StdioCollector {}
+    property string listId: ""
+    property string taskId: ""
+    command: [root.runCommand(), "uncomplete-task", "--list-id", listId, "--task-id", taskId]
+    running: false
+    onExited: function(code) {
+      if (code === 0) {
+        fetchTasksProcess.buffer = "";
+        fetchTasksProcess.running = true; // refresh after completion
+      }
+    }
+  }
+
   // IPC Handlers
   IpcHandler {
     target: "plugin:google-todo"
@@ -323,9 +340,35 @@ Item {
 
   function completeTask(taskId) {
     if (currentListId !== "") {
+      var tasks = currentTasks.slice();
+      for (var i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === taskId) {
+          tasks[i].status = "completed";
+          break;
+        }
+      }
+      currentTasks = tasks;
+
       completeTaskProcess.listId = currentListId;
       completeTaskProcess.taskId = taskId;
       completeTaskProcess.running = true;
+    }
+  }
+  
+  function uncompleteTask(taskId) {
+    if (currentListId !== "") {
+      var tasks = currentTasks.slice();
+      for (var i = 0; i < tasks.length; i++) {
+        if (tasks[i].id === taskId) {
+          tasks[i].status = "needsAction";
+          break;
+        }
+      }
+      currentTasks = tasks;
+
+      uncompleteTaskProcess.listId = currentListId;
+      uncompleteTaskProcess.taskId = taskId;
+      uncompleteTaskProcess.running = true;
     }
   }
 

@@ -55,6 +55,12 @@ enum Commands {
         #[arg(long)]
         task_id: String,
     },
+    UncompleteTask {
+        #[arg(long)]
+        list_id: String,
+        #[arg(long)]
+        task_id: String,
+    },
     DeleteTask {
         #[arg(long)]
         list_id: String,
@@ -362,6 +368,42 @@ async fn handle_update_task(state: &AppState, list_id: &str, task_id: &str, due:
     }
 }
 
+async fn handle_uncomplete_task(state: &AppState, list_id: &str, task_id: &str) {
+    let access_token = match get_valid_token(state).await {
+        Some(t) => t,
+        None => {
+            println!("{{\"error\": \"Not logged in\"}}");
+            return;
+        }
+    };
+
+    let mut body = serde_json::Map::new();
+    body.insert(
+        "status".to_string(),
+        serde_json::Value::String("needsAction".to_string()),
+    );
+    body.insert(
+        "completed".to_string(),
+        serde_json::Value::Null,
+    );
+
+    let url = format!("{}/users/@me/lists/{}/tasks/{}", TASKS_API_BASE, list_id, task_id);
+    let res = state
+        .client
+        .patch(&url)
+        .bearer_auth(access_token)
+        .json(&body)
+        .send()
+        .await;
+    match res {
+        Ok(response) => {
+            let text = response.text().await.unwrap_or_default();
+            println!("{}", text);
+        }
+        Err(e) => println!("{{\"error\": \"{}\"}}", e),
+    }
+}
+
 async fn handle_complete_task(state: &AppState, list_id: &str, task_id: &str) {
     let access_token = match get_valid_token(state).await {
         Some(t) => t,
@@ -414,6 +456,9 @@ async fn main() {
         } => handle_add_task(&state, list_id, title, notes.clone(), due.clone(), parent.clone()).await,
         Commands::CompleteTask { list_id, task_id } => {
             handle_complete_task(&state, list_id, task_id).await
+        }
+        Commands::UncompleteTask { list_id, task_id } => {
+            handle_uncomplete_task(&state, list_id, task_id).await
         }
         Commands::DeleteTask { list_id, task_id } => {
             handle_delete_task(&state, list_id, task_id).await
