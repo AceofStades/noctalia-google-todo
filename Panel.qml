@@ -195,7 +195,7 @@ Item {
                           anchors.horizontalCenterOffset: -1
                           icon: "check"
                           color: Color.mOnPrimary
-                          baseSize: Math.max(Style.fontSizeXS, Style.baseWidgetSize * 0.7 * 0.5)
+                          pointSize: Math.max(Style.fontSizeXS, Style.baseWidgetSize * 0.7 * 0.5)
                         }
 
                         MouseArea {
