@@ -170,7 +170,7 @@ Item {
                   anchors.fill: parent
                   color: Color.mSurface 
                   radius: Style.radiusM
-                  border.color: Color.mOutlineVariant
+                  border.color: Color.mOutline
                   border.width: 1
                   
                   RowLayout {
@@ -324,7 +324,7 @@ Item {
               Layout.fillWidth: true
               Layout.fillHeight: true
               Layout.alignment: Qt.AlignCenter
-              visible: root.filteredTodosModel.length === 0
+              visible: !root.filteredTasks || root.filteredTasks.length === 0
 
               NText {
                 anchors.centerIn: parent

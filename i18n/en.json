@@ -18,14 +18,19 @@
     }
   },
   "menu": {
-    "settings": "Widget settings"
+    "settings": "Widget settings",
+    "create_task": "Create Task",
+    "logout": "Logout"
   },
   "panel": {
     "title": "Google Tasks",
     "lists": "Lists:",
     "tab_pending": "Pending",
     "tab_completed": "Completed",
-    "add_task_placeholder": "Add a new task..."
+    "add_task_placeholder": "Add a new task...",
+    "empty_state": {
+      "message": "No tasks here."
+    }
   },
   "widget": {
     "tasks_today": "Tasks"
