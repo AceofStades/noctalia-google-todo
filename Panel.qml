@@ -75,13 +75,20 @@ Item {
 
             NComboBox {
               Layout.preferredWidth: 150 * Style.uiScaleRatio
-              model: root.taskLists.map(list => ({ name: list.title, value: list.id }))
+              model: root.taskLists.map(list => ({ name: list.title, key: list.id }))
               currentKey: root.currentListId
               onSelected: key => {
                 if (pluginApi && pluginApi.mainInstance) {
                   pluginApi.mainInstance.fetchTasks(key);
                 }
               }
+            }
+            
+            NIconButton {
+              icon: "plus"
+              baseSize: Style.baseWidgetSize
+              customRadius: Style.iRadiusS
+              onClicked: createListPopup.open()
             }
           }
 
@@ -122,30 +129,14 @@ Item {
             Layout.fillWidth: true
             Layout.fillHeight: true
 
-            // Add Task Area
-            RowLayout {
+            // Add Task Button
+            NButton {
               Layout.fillWidth: true
-              spacing: Style.marginS
               Layout.bottomMargin: Style.marginM
-
-              NTextInput {
-                id: newTaskInput
-                Layout.fillWidth: true
-                placeholderText: pluginApi?.tr("panel.add_task_placeholder") || "Add a new task..."
-                onAccepted: addTask()
-              }
-
-              NTextInput {
-                id: newTaskDueInput
-                Layout.preferredWidth: 120 * Style.uiScaleRatio
-                placeholderText: "YYYY-MM-DD"
-              }
-
-              NIconButton {
-                icon: "plus"
-                baseSize: Style.baseWidgetSize * 1.2
-                customRadius: Style.iRadiusS
-                onClicked: addTask()
+              icon: "plus"
+              text: pluginApi?.tr("panel.create_task") || "Create Task"
+              onClicked: {
+                 createTaskPopup.open();
               }
             }
 
@@ -287,8 +278,8 @@ Item {
                           baseSize: Style.baseWidgetSize * 0.8
                           colorFg: Color.mOnSurfaceVariant
                           onClicked: {
-                            subtaskPopup.parentTaskId = modelData.id;
-                            subtaskPopup.open();
+                            createTaskPopup.parentTaskId = modelData.id;
+                            createTaskPopup.open();
                           }
                         }
 
@@ -458,6 +449,150 @@ Item {
                     pluginApi.mainInstance.updateTaskDue(deadlinePopup.taskId, due);
                  }
                  deadlinePopup.close();
+             }
+          }
+        }
+      }
+    }
+
+    Popup {
+      id: createTaskPopup
+      x: (parent.width - width) / 2
+      y: (parent.height - height) / 2
+      width: 400 * Style.uiScaleRatio
+      height: 350 * Style.uiScaleRatio
+      modal: true
+      focus: true
+      padding: Style.marginM
+
+      background: Rectangle {
+        color: Color.mSurface
+        radius: Style.radiusM
+        border.color: Color.mOutline
+        border.width: 1
+      }
+
+      contentItem: ColumnLayout {
+        spacing: Style.marginM
+
+        NText {
+          text: "Create Task"
+          font.pointSize: Style.fontSizeL
+          font.bold: true
+        }
+
+        NTextInput {
+          id: taskTitleInput
+          Layout.fillWidth: true
+          placeholderText: "Task Title"
+        }
+        
+        NTextInput {
+          id: taskNotesInput
+          Layout.fillWidth: true
+          placeholderText: "Description (optional)"
+        }
+
+        NTextInput {
+          id: taskDueInput
+          Layout.fillWidth: true
+          placeholderText: "Deadline: YYYY-MM-DD (optional)"
+        }
+        
+        NComboBox {
+          id: taskListSelect
+          Layout.fillWidth: true
+          model: root.taskLists.map(list => ({ name: list.title, key: list.id }))
+          currentKey: root.currentListId
+          onSelected: key => currentKey = key
+        }
+
+        RowLayout {
+          Layout.alignment: Qt.AlignRight
+          NButton {
+             text: "Cancel"
+             onClicked: createTaskPopup.close()
+          }
+          NButton {
+             text: "Create"
+             backgroundColor: Color.mPrimary
+             textColor: Color.mOnPrimary
+             onClicked: {
+                 if (taskTitleInput.text.trim() !== "" && pluginApi && pluginApi.mainInstance) {
+                    var due = taskDueInput.text.trim() ? (taskDueInput.text.trim() + "T00:00:00.000Z") : "";
+                    
+                    // We need to switch list context if the user selected a different list
+                    if (taskListSelect.currentKey !== root.currentListId) {
+                      pluginApi.mainInstance.currentListId = taskListSelect.currentKey;
+                    }
+                    
+                    pluginApi.mainInstance.addTask(taskTitleInput.text.trim(), due, "");
+                    taskTitleInput.text = "";
+                    taskNotesInput.text = "";
+                    taskDueInput.text = "";
+                 }
+                 createTaskPopup.close();
+             }
+          }
+        }
+      }
+    }
+
+    Popup {
+      id: createListPopup
+      x: (parent.width - width) / 2
+      y: (parent.height - height) / 2
+      width: 300 * Style.uiScaleRatio
+      height: 150 * Style.uiScaleRatio
+      modal: true
+      focus: true
+      padding: Style.marginM
+
+      background: Rectangle {
+        color: Color.mSurface
+        radius: Style.radiusM
+        border.color: Color.mOutline
+        border.width: 1
+      }
+
+      contentItem: ColumnLayout {
+        spacing: Style.marginM
+
+        NText {
+          text: "Create New List"
+          font.pointSize: Style.fontSizeM
+          font.bold: true
+        }
+
+        NTextInput {
+          id: listTitleInput
+          Layout.fillWidth: true
+          placeholderText: "List Title..."
+          onAccepted: {
+             if (text.trim() !== "" && pluginApi && pluginApi.mainInstance) {
+                pluginApi.mainInstance.addList(text.trim());
+                text = "";
+             }
+             createListPopup.close();
+          }
+        }
+
+        RowLayout {
+          Layout.alignment: Qt.AlignRight
+          NButton {
+             text: "Cancel"
+             onClicked: createListPopup.close()
+          }
+          NButton {
+             text: "Create"
+             backgroundColor: Color.mPrimary
+             textColor: Color.mOnPrimary
+             onClicked: {
+                 if (listTitleInput.text.trim() !== "" && pluginApi && pluginApi.mainInstance) {
+                    pluginApi.mainInstance.addList(listTitleInput.text.trim());
+                    listTitleInput.text = "";
+                 }
+                 createListPopup.close();
              }
           }
         }

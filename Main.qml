@@ -137,6 +137,22 @@ Item {
     }
   }
 
+  // Add a list
+  Process {
+    id: addListProcess
+    stdout: StdioCollector {}
+    stderr: StdioCollector {}
+    property string title: ""
+    command: [root.runCommand(), "add-list", "--title", title]
+    running: false
+    onExited: function(code) {
+      if (code === 0) {
+        fetchListsProcess.buffer = "";
+        fetchListsProcess.running = true; // refresh
+      }
+    }
+  }
+
   // Add a task
   Process {
     id: addTaskProcess
@@ -260,6 +276,13 @@ Item {
     taskLists = [];
     currentTasks = [];
     logoutProcess.running = true;
+  }
+
+  function addList(title) {
+    if (title.trim() !== "") {
+      addListProcess.title = title.trim();
+      addListProcess.running = true;
+    }
   }
 
   function addTask(title, due, parent) {

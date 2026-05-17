@@ -29,6 +29,10 @@ struct Cli {
 enum Commands {
     Login,
     GetLists,
+    AddList {
+        #[arg(long)]
+        title: String,
+    },
     GetTasks {
         #[arg(long)]
         list_id: String,
@@ -236,6 +240,35 @@ async fn handle_get_tasks(state: &AppState, list_id: &str) {
     }
 }
 
+async fn handle_add_list(state: &AppState, title: &str) {
+    let access_token = match get_valid_token(state).await {
+        Some(t) => t,
+        None => {
+            println!("{{\"error\": \"Not logged in\"}}");
+            return;
+        }
+    };
+
+    let mut body = serde_json::Map::new();
+    body.insert("title".to_string(), serde_json::Value::String(title.to_string()));
+
+    let url = format!("{}/users/@me/lists", TASKS_API_BASE);
+    let res = state
+        .client
+        .post(&url)
+        .bearer_auth(access_token)
+        .json(&body)
+        .send()
+        .await;
+    match res {
+        Ok(response) => {
+            let text = response.text().await.unwrap_or_default();
+            println!("{}", text);
+        }
+        Err(e) => println!("{{\"error\": \"{}\"}}", e),
+    }
+}
+
 async fn handle_add_task(
     state: &AppState,
     list_id: &str,
@@ -370,6 +403,7 @@ async fn main() {
     match &cli.command {
         Commands::Login => handle_login(&state).await,
         Commands::GetLists => handle_get_lists(&state).await,
+        Commands::AddList { title } => handle_add_list(&state, title).await,
         Commands::GetTasks { list_id } => handle_get_tasks(&state, list_id).await,
         Commands::AddTask {
             list_id,
