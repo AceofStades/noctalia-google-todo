@@ -16,7 +16,7 @@ Item {
     id: contextMenu
     model: [
       { "label": pluginApi?.tr("menu.create_task") || "Create Task", "action": "create_task", "icon": "plus" },
-      { "label": pluginApi?.tr("menu.logout") || "Logout", "action": "logout", "icon": "x-circle" },
+      { "label": pluginApi?.tr("menu.logout") || "Logout", "action": "logout", "icon": "x" },
       { "label": pluginApi?.tr("menu.settings") || "Settings", "action": "settings", "icon": "settings" }
     ]
     onTriggered: action => {
