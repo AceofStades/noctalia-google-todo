@@ -14,6 +14,7 @@ ColumnLayout {
   property int editSyncInterval: cfg.syncInterval ?? defaults.syncInterval ?? 300
   property bool editShowCompleted: cfg.showCompleted ?? defaults.showCompleted ?? true
   property bool editAutoStartSync: cfg.autoStartSync ?? defaults.autoStartSync ?? false
+  property string editBarDisplayMode: cfg.barDisplayMode ?? defaults.barDisplayMode ?? "pending"
 
   spacing: Style.marginL
 
@@ -73,6 +74,19 @@ ColumnLayout {
 
   NDivider { Layout.fillWidth: true }
 
+  NComboBox {
+    Layout.fillWidth: true
+    label: pluginApi?.tr("settings.bar_display_mode.label") || "Bar Widget Display"
+    description: pluginApi?.tr("settings.bar_display_mode.desc") || "What information should the bar widget show?"
+    model: [
+      { key: "pending", name: pluginApi?.tr("settings.bar_display_mode.pending") || "Pending Tasks Only" },
+      { key: "completed", name: pluginApi?.tr("settings.bar_display_mode.completed") || "Completed Tasks Only" },
+      { key: "both", name: pluginApi?.tr("settings.bar_display_mode.both") || "Total Tasks (Both)" }
+    ]
+    currentKey: root.editBarDisplayMode
+    onSelected: key => root.editBarDisplayMode = key
+  }
+
   NSpinBox {
     Layout.fillWidth: true
     label: pluginApi?.tr("settings.sync_interval.label") || "Sync Interval (seconds)"
@@ -104,25 +118,6 @@ ColumnLayout {
     pluginApi.pluginSettings.showCompleted = root.editShowCompleted;
     pluginApi.pluginSettings.autoStartSync = root.editAutoStartSync;
     pluginApi.pluginSettings.barDisplayMode = root.editBarDisplayMode;
-    pluginApi.saveSettings();
-  }
-}
- checked: root.editAutoStartSync
-    onCheckedChanged: root.editAutoStartSync = checked
-  }
-
-  NSwitch {
-    Layout.fillWidth: true
-    label: pluginApi?.tr("settings.show_completed.label") || "Show Completed Tasks"
-    checked: root.editShowCompleted
-    onCheckedChanged: root.editShowCompleted = checked
-  }
-
-  function saveSettings() {
-    if (!pluginApi) return;
-    pluginApi.pluginSettings.syncInterval = root.editSyncInterval;
-    pluginApi.pluginSettings.showCompleted = root.editShowCompleted;
-    pluginApi.pluginSettings.autoStartSync = root.editAutoStartSync;
     pluginApi.saveSettings();
   }
 }
