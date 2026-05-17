@@ -62,7 +62,7 @@ Item {
 
             NIcon {
               icon: "clipboard-check"
-              baseSize: Style.fontSizeXL
+              pointSize: Style.fontSizeXL
             }
 
             NText {
@@ -237,7 +237,7 @@ Item {
                         NIcon {
                           icon: "calendar"
                           color: Color.mPrimary
-                          baseSize: Style.iconSizeS
+                          pointSize: Style.iconSizeS
                         }
                         NText {
                           text: modelData.due ? modelData.due.substring(0, 10) : ""
