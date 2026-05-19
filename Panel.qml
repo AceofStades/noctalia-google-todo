@@ -640,26 +640,4 @@ Item {
       }
     }
   }
-}nter
-      }
-
-      NButton {
-        text: pluginApi?.tr("settings.login_button") || "Login with Google"
-        Layout.alignment: Qt.AlignHCenter
-        onClicked: {
-          if (pluginApi && pluginApi.mainInstance) {
-             pluginApi.mainInstance.triggerLogin();
-          }
-        }
-      }
-    }
-  }
-}
-          if (pluginApi && pluginApi.mainInstance) {
-             pluginApi.mainInstance.triggerLogin();
-          }
-        }
-      }
-    }
-  }
 }
