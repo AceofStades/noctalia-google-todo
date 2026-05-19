@@ -310,10 +310,11 @@ Item {
     }
   }
 
-  function addTask(title, due, parent) {
+  function addTask(title, notes, due, parent) {
     if (currentListId !== "" && title.trim() !== "") {
       addTaskProcess.listId = currentListId;
       addTaskProcess.title = title;
+      addTaskProcess.notes = notes || "";
       addTaskProcess.due = due || "";
       addTaskProcess.parent = parent || "";
       addTaskProcess.buffer = "";

@@ -380,7 +380,7 @@ Item {
              textColor: Color.mOnPrimary
              onClicked: {
                  if (subtaskPopup.parentTaskId !== "" && subtaskInput.text.trim() !== "" && pluginApi && pluginApi.mainInstance) {
-                    pluginApi.mainInstance.addTask(subtaskInput.text.trim(), "", subtaskPopup.parentTaskId);
+                    pluginApi.mainInstance.addTask(subtaskInput.text.trim(), "", "", subtaskPopup.parentTaskId);
                     subtaskInput.text = "";
                  }
                  subtaskPopup.close();
@@ -537,7 +537,7 @@ Item {
                       pluginApi.mainInstance.currentListId = taskListSelect.currentKey;
                     }
                     
-                    pluginApi.mainInstance.addTask(taskTitleInput.text.trim(), due, "");
+                    pluginApi.mainInstance.addTask(taskTitleInput.text.trim(), taskNotesInput.text.trim(), due, "");
                     taskTitleInput.text = "";
                     taskNotesInput.text = "";
                     taskDueInput.text = "";
