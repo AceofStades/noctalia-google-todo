@@ -5,7 +5,7 @@
     "minNoctaliaVersion": "4.4.1",
     "author": "AceofStades",
     "license": "MIT",
-    "repository": "https://github.com/AceofStades/noctalia-plugins",
+    "repository": "https://github.com/AceofStades/noctalia-google-todo",
     "description": "A robust Google Tasks client that syncs your tasks.",
     "tags": ["Bar", "Panel", "Productivity"],
     "entryPoints": {
@@ -13,7 +13,8 @@
         "barWidget": "BarWidget.qml",
         "desktopWidget": "DesktopWidget.qml",
         "desktopWidgetSettings": "DesktopWidgetSettings.qml",
-        "panel": "Panel.qml",        "settings": "Settings.qml"
+        "panel": "Panel.qml",
+        "settings": "Settings.qml"
     },
     "dependencies": {
         "plugins": []
